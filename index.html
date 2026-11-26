@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo invisible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, festivo, claro; una herramienta que se usa en 2 minutos
+   IDEA: una etiqueta de regalo: cada persona es una etiqueta atada con cinta
+   PICTURE: el formulario de personas es el protagonista; en el enlace, una caja de regalo que se abre
+   COLOUR and TYPE: rojo navidad dominante, verde abeto de apoyo, dorado de acento; Fredoka + Inter
+   LAYOUT: una columna tranquila, máx 720px; pasos 1-2-3 en bloques apilados */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160b0c);--card:light-dark(#fff7f5,#24130f);--ink:light-dark(#2a0f0f,#fbeeea);--soft:light-dark(#7a5450,#c9a9a3);--red:light-dark(#c8102e,#ff5168);--redink:#fff;--pine:light-dark(#1f5a3a,#5fcf94);--gold:#e9b53c;--line:light-dark(#f0d6d1,#3d2420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,7vw,48px);font-weight:700}
+h2{font-size:22px;font-weight:600;margin-bottom:10px}
+.top{background:var(--red);color:var(--redink);padding:clamp(24px,5vw,44px) max(5vw,16px) 28px}
+.top .in{max-width:720px;margin:0 auto;display:flex;gap:20px;align-items:center}
+.top p{margin:8px 0 0;opacity:.92;max-width:46ch}
+.top svg{flex:none;width:96px;height:96px}
+main{max-width:720px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+section{margin-bottom:28px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label.f{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tag{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;position:relative}
+.tag::before{content:"";position:absolute;left:-1px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);transform:translateX(-50%)}
+.tag .head{display:flex;gap:8px;align-items:center}
+.tag .head input{flex:1}
+.x{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--soft);font-size:22px;cursor:pointer}
+.x:hover{background:var(--line)}
+.ex{margin-top:10px;font-size:14px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-size:14px;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip[aria-pressed=true]::before{content:"✕ "}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.pri{background:var(--red);color:var(--redink);font-size:17px;width:100%}
+.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.wa{background:#1f8f4e;color:#fff}
+.add{width:100%;border-style:dashed}
+.err{color:var(--red);font-weight:500;margin:10px 0 0}
+.res{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.res b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.res .acts{display:flex;gap:8px;flex-wrap:wrap}
+.res .acts .btn{min-height:44px;padding:10px 14px;font-size:15px}
+.res.done{border-color:var(--pine)}
+.res .ok{color:var(--pine);font-size:14px;font-weight:600}
+.copybox{width:100%;font-size:13px;color:var(--soft);overflow-wrap:anywhere;display:none}
+.small{font-size:14px;color:var(--soft)}
+.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:10px 0;min-height:44px}
+/* revelación */
+.reveal{min-height:100vh;display:grid;place-items:center;text-align:center;padding:32px 20px;background:var(--red);color:var(--redink)}
+.reveal .big{font-size:clamp(40px,11vw,72px);font-weight:700}
+.reveal p{max-width:34ch;margin:10px auto}
+.box{width:min(260px,70vw);height:auto;cursor:pointer;margin:18px auto;display:block;background:none;border:0;padding:0}
+.box .lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+.box.open .lid{transform:translateY(-46px) rotate(-14deg)}
+.name{display:none;background:#fff;color:#2a0f0f;border-radius:16px;padding:18px 26px;margin:6px auto 0;max-width:420px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.name.show{display:block;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.box .lid{transition:none}.name.show{animation:none}}
+.reveal .meta{font-size:15px;opacity:.9}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.top svg{width:64px;height:64px}.res{flex-direction:column;align-items:stretch}.res .acts .btn{flex:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gift" viewBox="0 0 200 200">
+      <rect x="30" y="92" width="140" height="96" rx="8" fill="#e9b53c"/>
+      <rect x="30" y="92" width="140" height="18" fill="#000" opacity=".12"/>
+      <rect x="90" y="92" width="20" height="96" fill="#1f5a3a"/>
+      <g class="lid">
+        <rect x="20" y="68" width="160" height="30" rx="8" fill="#f4c955"/>
+        <rect x="20" y="88" width="160" height="10" fill="#000" opacity=".1"/>
+        <rect x="88" y="68" width="24" height="30" fill="#2a7a4f"/>
+        <path d="M100 68 C70 30 40 46 62 66 Z" fill="#2a7a4f"/>
+        <path d="M100 68 C130 30 160 46 138 66 Z" fill="#2a7a4f"/>
+        <circle cx="100" cy="66" r="9" fill="#1f5a3a"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+{
+// Se rellena con la URL de la página publicada (para que los enlaces abran fuera del chat)
+const BASE = '';
+const KEY = 'amigo-invisible-2026';
+const LS = 'amigo-invisible-v1';
+const app = document.getElementById('app');
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const pairKey = (a, b) => [a, b].sort().join('|');
+
+function enc(obj){
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  let h = '';
+  b.forEach((x, i) => h += ((x ^ KEY.charCodeAt(i % KEY.length)) & 255).toString(16).padStart(2, '0'));
+  return 'r-' + h;
+}
+function dec(hash){
+  try{
+    const h = hash.replace(/^#?r-/, '');
+    if(!/^[0-9a-f]+$/.test(h) || h.length % 2) return null;
+    const b = new Uint8Array(h.length / 2);
+    for(let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i*2, 2), 16) ^ KEY.charCodeAt(i % KEY.length);
+    return JSON.parse(new TextDecoder().decode(b));
+  }catch(e){ return null; }
+}
+function baseUrl(){
+  if(BASE) return BASE;
+  return location.href.split('#')[0];
+}
+
+let st = load() || {
+  event: '', budget: '',
+  people: Array.from({length: 6}, () => ({id: uid(), name: ''})),
+  excl: [], result: null, sent: {}
+};
+function load(){ try{ return JSON.parse(localStorage.getItem(LS)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){} }
+
+/* ---------- sorteo con exclusiones ---------- */
+function draw(people, excl){
+  const bad = new Set(excl);
+  const ids = people.map(p => p.id);
+  for(let attempt = 0; attempt < 200; attempt++){
+    const givers = [...ids].sort(() => Math.random() - .5);
+    const used = new Set(), map = {};
+    const solve = i => {
+      if(i === givers.length) return true;
+      const g = givers[i];
+      const opts = ids.filter(r => r !== g && !used.has(r) && !bad.has(pairKey(g, r))).sort(() => Math.random() - .5);
+      for(const r of opts){
+        used.add(r); map[g] = r;
+        if(solve(i + 1)) return true;
+        used.delete(r); delete map[g];
+      }
+      return false;
+    };
+    if(solve(0)) return map;
+    return null; // backtracking exhaustivo: si falla, no hay solución
+  }
+  return null;
+}
+
+/* ---------- vista organizador ---------- */
+function renderSetup(errMsg){
+  const named = st.people.filter(p => p.name.trim());
+  app.innerHTML = `
+  <header class="top"><div class="in">
+    <div><h1>Amigo invisible</h1>
+    <p>Escribe los nombres, marca quién no puede tocarle a quién y sortea. Cada persona recibe su propio enlace y nadie más ve el resultado, ni tú.</p></div>
+    <svg aria-hidden="true"><use href="#gift"/></svg>
+  </div></header>
+  <main>
+    <section>
+      <h2>1. El evento</h2>
+      <div class="row2">
+        <div><label class="f" for="ev">Nombre (opcional)</label><input type="text" id="ev" placeholder="Navidad 2026" value="${esc(st.event)}"></div>
+        <div><label class="f" for="bu">Presupuesto (opcional)</label><input type="text" id="bu" placeholder="Unos 30 €" value="${esc(st.budget)}"></div>
+      </div>
+    </section>
+    <section>
+      <h2>2. Participantes</h2>
+      <p class="hint">Debajo de cada nombre, toca a quién <b>no</b> le puede tocar (por ejemplo, su pareja). Funciona en los dos sentidos.</p>
+      <div id="people">${st.people.map(p => tagHtml(p)).join('')}</div>
+      <button class="btn sec add" id="addp">+ Añadir persona</button>
+    </section>
+    <section>
+      <h2>3. Sortear</h2>
+      <button class="btn pri" id="go">Hacer el sorteo</button>
+      ${errMsg ? `<p class="err">${esc(errMsg)}</p>` : ''}
+      <p class="small">${named.length} participantes · ${st.excl.length} exclusiones</p>
+    </section>
+  </main>`;
+  bindSetup();
+}
+function tagHtml(p){
+  const others = st.people.filter(o => o.id !== p.id && o.name.trim());
+  return `<div class="tag" data-id="${p.id}">
+    <div class="head">
+      <input type="text" class="nm" aria-label="Nombre" placeholder="Nombre" value="${esc(p.name)}">
+      <button class="x" data-del="${p.id}" aria-label="Quitar">×</button>
+    </div>
+    ${others.length ? `<div class="ex">No le puede tocar:
+      <div class="chips">${others.map(o => {
+        const on = st.excl.includes(pairKey(p.id, o.id));
+        return `<button class="chip" data-a="${p.id}" data-b="${o.id}" aria-pressed="${on}">${esc(o.name)}</button>`;
+      }).join('')}</div></div>` : ''}
+  </div>`;
+}
+function bindSetup(){
+  document.getElementById('ev').oninput = e => { st.event = e.target.value; save(); };
+  document.getElementById('bu').oninput = e => { st.budget = e.target.value; save(); };
+  document.querySelectorAll('.nm').forEach(inp => {
+    inp.oninput = e => { const id = e.target.closest('.tag').dataset.id; st.people.find(p => p.id === id).name = e.target.value; save(); };
+    inp.onchange = () => refreshChips();
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const id = b.dataset.del;
+    st.people = st.people.filter(p => p.id !== id);
+    st.excl = st.excl.filter(k => !k.split('|').includes(id));
+    save(); renderSetup();
+  });
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const k = pairKey(c.dataset.a, c.dataset.b);
+    st.excl = st.excl.includes(k) ? st.excl.filter(x => x !== k) : [...st.excl, k];
+    save(); refreshChips();
+  });
+  document.getElementById('addp').onclick = () => {
+    st.people.push({id: uid(), name: ''}); save(); renderSetup();
+    const all = document.querySelectorAll('.nm'); all[all.length - 1].focus();
+  };
+  document.getElementById('go').onclick = doDraw;
+}
+function refreshChips(){
+  // re-render manteniendo el foco
+  const act = document.activeElement, actId = act && act.classList.contains('nm') ? act.closest('.tag').dataset.id : null;
+  const y = scrollY; renderSetup(); scrollTo(0, y);
+  if(actId){ const el = document.querySelector(`.tag[data-id="${actId}"] .nm`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+}
+function doDraw(){
+  const people = st.people.filter(p => p.name.trim()).map(p => ({id: p.id, name: p.name.trim()}));
+  const names = people.map(p => p.name.toLowerCase());
+  if(people.length < 3) return renderSetup('Hacen falta al menos 3 personas.');
+  if(new Set(names).size !== names.length) return renderSetup('Hay nombres repetidos; distínguelos (por ejemplo "Ana G." y "Ana M.").');
+  const ids = new Set(people.map(p => p.id));
+  const excl = st.excl.filter(k => k.split('|').every(id => ids.has(id)));
+  const map = draw(people, excl);
+  if(!map) return renderSetup('Con esas exclusiones no hay forma de hacer el sorteo. Quita alguna.');
+  const byId = Object.fromEntries(people.map(p => [p.id, p.name]));
+  st.result = people.map(p => ({name: p.name, code: enc({g: p.name, r: byId[map[p.id]], e: st.event.trim(), b: st.budget.trim()})}));
+  st.sent = {};
+  save(); renderResults();
+}
+
+/* ---------- vista resultados ---------- */
+function msgFor(r){
+  const ev = st.event.trim();
+  return `🎁 ¡Hola ${r.name}! Ya está hecho el sorteo del amigo invisible${ev ? ' (' + ev + ')' : ''}. Este enlace es solo para ti, no lo compartas: ${baseUrl()}#${r.code}`;
+}
+function renderResults(){
+  app.innerHTML = `
+  <header class="top"><div class="in">
+    <div><h1>¡Sorteo hecho!</h1>
+    <p>Manda a cada persona su enlace. No abras los de los demás o verás a quién le toca.</p></div>
+    <svg aria-hidden="true"><use href="#gift"/></svg>
+  </div></header>
+  <main>
+    <section>
+      ${st.result.map((r, i) => `
+      <div class="res ${st.sent[i] ? 'done' : ''}">
+        <div><b>${esc(r.name)}</b> ${st.sent[i] ? '<span class="ok">· enviado</span>' : ''}</div>
+        <div class="acts">
+          <a class="btn wa" data-i="${i}" href="https://wa.me/?text=${encodeURIComponent(msgFor(r))}" target="_blank" rel="noopener">WhatsApp</a>
+          <button class="btn sec" data-copy="${i}">Copiar mensaje</button>
+        </div>
+        <div class="copybox" id="cb${i}"></div>
+      </div>`).join('')}
+    </section>
+    <section>
+      <p class="small">El resultado va escondido dentro de cada enlace; no se guarda en ningún servidor. Esta página recuerda los enlaces en este dispositivo por si tienes que reenviar alguno.</p>
+      <button class="linkbtn" id="redo">Volver a los participantes (y repetir el sorteo)</button>
+    </section>
+  </main>`;
+  document.querySelectorAll('.wa').forEach(a => a.addEventListener('click', () => mark(+a.dataset.i)));
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.copy, t = msgFor(st.result[i]);
+    try{ await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; mark(i, true); }
+    catch(e){ const cb = document.getElementById('cb' + i); cb.style.display = 'block'; cb.textContent = t; }
+  });
+  document.getElementById('redo').onclick = () => { st.result = null; save(); renderSetup(); };
+}
+function mark(i, keep){
+  st.sent[i] = true; save();
+  if(!keep) setTimeout(renderResults, 300);
+  else { const row = document.querySelectorAll('.res')[i]; row.classList.add('done'); }
+}
+
+/* ---------- vista revelación ---------- */
+function renderReveal(d){
+  app.innerHTML = `
+  <div class="reveal"><div>
+    <p class="meta">${d.e ? esc(d.e) : 'Amigo invisible'}</p>
+    <h1 class="big">Hola, ${esc(d.g)}</h1>
+    <p>Toca el regalo para ver a quién te toca hacerle el regalo.</p>
+    <button class="box" id="box" aria-label="Abrir el regalo"><svg viewBox="0 0 200 200"><use href="#gift"/></svg></button>
+    <div class="name" id="nm" aria-live="polite">
+      <div class="small" style="color:#7a5450">Te ha tocado</div>
+      <div class="big" style="font-size:clamp(34px,9vw,54px)">${esc(d.r)}</div>
+      ${d.b ? `<div class="small" style="color:#7a5450;margin-top:6px">Presupuesto: ${esc(d.b)}</div>` : ''}
+    </div>
+    <p class="meta" style="margin-top:22px">Shhh… que no se entere nadie.</p>
+  </div></div>`;
+  const box = document.getElementById('box');
+  box.querySelector('svg').innerHTML = document.getElementById('gift').innerHTML;
+  box.onclick = () => { box.classList.add('open'); document.getElementById('nm').classList.add('show'); };
+}
+
+function route(){
+  const d = location.hash.startsWith('#r-') ? dec(location.hash) : null;
+  if(d && d.g && d.r) return renderReveal(d);
+  if(location.hash.startsWith('#r-')){
+    app.innerHTML = `<div class="reveal"><div><h1 class="big">Enlace no válido</h1><p>Pide al organizador que te lo vuelva a mandar.</p></div></div>`;
+    return;
+  }
+  st.result ? renderResults() : renderSetup();
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
